@@ -1,0 +1,8 @@
+# Store text as LF in the repository; check out with the platform's native line endings.
+* text=auto
+
+*.cpp text
+*.h   text
+*.txt text
+*.json text
+*.md  text
