@@ -8,6 +8,7 @@
 {
   "cpus": [
     { "match": "i7-1355U",  "max_memory_bandwidth_gbs": 83.2, "memory_channels": 2, "source": "Intel ARK" },
+    { "match": "i7-2630QM", "max_memory_bandwidth_gbs": 21.3, "memory_channels": 2, "source": "Intel ARK (DDR3-1333)" },
     { "match": "i9-13900K", "max_memory_bandwidth_gbs": 89.6, "memory_channels": 2, "source": "Intel ARK" },
     { "match": "i9-14900K", "max_memory_bandwidth_gbs": 89.6, "memory_channels": 2, "source": "Intel ARK" },
     { "match": "Ryzen 9 7950X", "memory_channels": 2, "source": "AMD product page" }
@@ -15,6 +16,7 @@
 
   "gpus": [
     { "match": "GeForce MX550",     "vram_bandwidth_gbs": 96.0,   "source": "NVIDIA: 64-bit GDDR6 @ 12 Gbps" },
+    { "match": "GeForce GTX 560M",  "vram_bandwidth_gbs": 60.0,   "pcie_gen": 2, "pcie_lanes": 16, "source": "NVIDIA: 192-bit GDDR5 @ 2.5 GT/s" },
     { "match": "GeForce RTX 4090",  "vram_bandwidth_gbs": 1008.0, "pcie_gen": 4, "pcie_lanes": 16, "source": "NVIDIA" },
     { "match": "GeForce RTX 4080",  "vram_bandwidth_gbs": 716.8,  "pcie_gen": 4, "pcie_lanes": 16, "source": "NVIDIA" },
     { "match": "GeForce RTX 4060",  "vram_bandwidth_gbs": 272.0,  "pcie_gen": 4, "pcie_lanes": 8,  "source": "NVIDIA" },

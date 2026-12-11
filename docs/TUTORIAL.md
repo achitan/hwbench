@@ -89,6 +89,11 @@ From Visual Studio press **Ctrl+F5** (*Start Without Debugging*). Or run it from
 
 A full run takes about one to two minutes. No administrator rights are needed.
 
+Every run saves its output to `results\<COMPUTERNAME>_<date>_<time>.txt` next to
+`hwbench.exe` (the folder is created when needed). When `hwbench.exe` is started by
+double-clicking it in Explorer, it waits for **Enter** before closing its window, so the
+results stay readable.
+
 ### For reliable numbers
 - Use a **Release** build.
 - On a laptop: **plug in the charger** and select the *Best performance* power mode.
@@ -103,7 +108,8 @@ A full run takes about one to two minutes. No administrator rights are needed.
 | `--list` | | Print the detected hardware only, run no test |
 | `--modules memory,gpu,storage` | all | Choose which test groups run |
 | `--specs <file>` | `specs.json` next to the exe | Use another spec database |
-| `--report-dir <dir>` | | Also save the output to `<dir>\<COMPUTERNAME>_<date>_<time>.txt` (a relative `<dir>` is relative to `hwbench.exe`) |
+| `--report-dir <dir>` | `results` | Folder for the saved report `<COMPUTERNAME>_<date>_<time>.txt` (a relative `<dir>` is relative to `hwbench.exe`) |
+| `--no-report` | | Do not save a report file |
 | `--mem-size <MiB>` | 1024 | CPU↔RAM buffer size (raised automatically to ≥ 8× L3 cache) |
 | `--mem-iters <n>` | 5 | Measured iterations per memory test |
 | `--gpu-api d3d12,cuda,vulkan` | all built | Which GPU APIs to use |
@@ -145,7 +151,7 @@ Right-click `CMakeLists.txt` in *Solution Explorer* → **Add Debug Configuratio
 
 ## 4. Reading the output
 
-The run has three parts.
+The run has four parts.
 
 **1. System summary**: what was detected, and the theoretical values derived from it:
 
@@ -179,6 +185,31 @@ Host to device  NVIDIA GeForce MX550 [CUDA]          6.18    6.17         7.88  
 | Theory GB/s | theoretical maximum for this path; `n/a` if it could not be determined |
 | Eff. | best ÷ theoretical |
 | Ref | footnotes below the table: where the theoretical value comes from, plus notes |
+
+**4. System load**: hwbench is meant to run on a PC in normal use, so before the tests it
+watches the system for 2 seconds and lists what else was using it:
+
+```
+=== System load ===========================================================
+This benchmark was run on a working system, not an idle one. Measured over 2 s just before
+the tests: CPU 9% busy, RAM 9.9 GiB of 15.7 GiB in use. The top 5 hardware consumers (hwbench excluded) were:
+
+RAM (private working set)
+  1. firefox.exe (16 processes)          680 MiB
+  ...
+CPU (share of all logical processors)
+  1. claude.exe (10 processes)          1.2%
+  ...
+GPU (busiest engine; dedicated GPU memory)
+  1. claude.exe (10 processes)    1.7%
+```
+
+Processes are grouped by executable name; hwbench itself is left out. RAM is each app's
+*private* working set (memory no other process shares), so the list adds up to less than
+"RAM in use", which also counts the OS, drivers, caches and protected processes. GPU usage
+comes from the Windows *GPU Engine* performance counters (Windows 10 1709 or later with a
+WDDM 2.x driver); on older systems the GPU list says it is not available. Apps below
+0.05 % (or 1 MiB) are not listed.
 
 ### Where the theoretical maximums come from
 

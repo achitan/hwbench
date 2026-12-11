@@ -52,7 +52,7 @@ $exe = Join-Path $bin "hwbench.exe"
 # ---- Verify the exe is self-contained ------------------------------------------------
 # Only DLLs that are part of every Windows 10/11 x64 installation are allowed.
 $allowed = @("KERNEL32.dll", "USER32.dll", "ADVAPI32.dll", "SETUPAPI.dll", "CFGMGR32.dll",
-             "d3d12.dll", "dxgi.dll", "ole32.dll", "SHELL32.dll")
+             "d3d12.dll", "dxgi.dll", "ole32.dll", "SHELL32.dll", "pdh.dll")
 $imports = dumpbin /nologo /dependents $exe | Where-Object { $_ -match '^\s+\S+\.dll\s*$' } | ForEach-Object { $_.Trim() }
 # api-ms-win-core-* are API sets resolved by the Windows loader (Windows 8+), not files to ship.
 $unexpected = $imports | Where-Object { ($allowed -notcontains $_) -and ($_ -notmatch '^api-ms-win-core-') }

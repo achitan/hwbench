@@ -138,4 +138,48 @@ void printResults(const ResultSet& results) {
     std::cout << "\nGB/s = 10^9 bytes per second. 'Best' is the fastest iteration, 'Eff.' = best / theoretical.\n";
 }
 
+void printSystemLoad(const SystemLoad& load, std::size_t count) {
+    heading("System load");
+    std::cout << std::format(
+        "This benchmark was run on a working system, not an idle one. Measured over {:.0f} s just before\n"
+        "the tests: CPU {:.0f}% busy, RAM {} of {} in use. The top {} hardware consumers (hwbench excluded) were:\n",
+        load.sampleSeconds, load.totalCpuPercent, formatBytes(load.memoryInUseBytes), formatBytes(load.memoryTotalBytes),
+        count);
+
+    auto appLabel = [](const AppUsage& a) {
+        return a.processes > 1 ? std::format("{} ({} processes)", a.name, a.processes) : a.name;
+    };
+
+    // Prints the `count` largest apps by `key`; apps below `minimum` (would print as 0) are left out.
+    auto top = [&](std::string_view title, double minimum, auto key, auto describe) {
+        std::vector<const AppUsage*> apps;
+        for (const auto& a : load.apps)
+            if (key(a) >= minimum) apps.push_back(&a);
+        std::sort(apps.begin(), apps.end(), [&](const AppUsage* x, const AppUsage* y) { return key(*x) > key(*y); });
+        if (apps.size() > count) apps.resize(count);
+
+        std::cout << '\n' << title << '\n';
+        if (apps.empty()) std::cout << "  (no measurable use)\n";
+        std::size_t width = 0;
+        for (const AppUsage* a : apps) width = std::max(width, appLabel(*a).size());
+        for (std::size_t i = 0; i < apps.size(); ++i)
+            std::cout << std::format("  {}. {}  {}\n", i + 1, pad(appLabel(*apps[i]), width), describe(*apps[i]));
+    };
+
+    top("RAM (private working set)", 1024.0 * 1024.0, [](const AppUsage& a) { return static_cast<double>(a.memoryBytes); },
+        [](const AppUsage& a) { return padLeft(formatBytes(a.memoryBytes), 9); });
+    top("CPU (share of all logical processors)", 0.05, [](const AppUsage& a) { return a.cpuPercent; },
+        [](const AppUsage& a) { return padLeft(std::format("{:.1f}%", a.cpuPercent), 6); });
+    if (load.gpuCountersAvailable) {
+        top("GPU (busiest engine; dedicated GPU memory)", 0.05, [](const AppUsage& a) { return a.gpuPercent; },
+            [](const AppUsage& a) {
+                std::string text = padLeft(std::format("{:.1f}%", a.gpuPercent), 6);
+                if (a.gpuMemoryBytes > 0) text += "  " + padLeft(formatBytes(a.gpuMemoryBytes), 9);
+                return text;
+            });
+    } else {
+        std::cout << "\nGPU\n  (GPU usage counters not available: needs Windows 10 1709+ and a WDDM 2.x driver)\n";
+    }
+}
+
 }  // namespace hwb

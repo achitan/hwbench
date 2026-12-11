@@ -51,10 +51,26 @@ std::vector<std::unique_ptr<hwb::IBenchmarkModule>> createModules() {
     return modules;
 }
 
+// True when hwbench is the only process attached to its console, i.e. it was started by
+// double-clicking the exe: Windows closes that console window as soon as we exit.
+bool ownsConsoleWindow() {
+    DWORD processes[2] = {};
+    return GetConsoleProcessList(processes, 2) == 1;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
     SetConsoleOutputCP(CP_UTF8);
+
+    // Declared first so it runs last, after the report file is closed.
+    struct KeepWindowOpen {
+        ~KeepWindowOpen() {
+            if (!ownsConsoleWindow()) return;
+            std::cout << "\nPress Enter to close this window..." << std::flush;
+            std::cin.get();
+        }
+    } keepWindowOpen;
 
     hwb::Options options;
     if (!hwb::parseOptions(argc, argv, options)) return 2;
@@ -65,9 +81,10 @@ int main(int argc, char** argv) {
 
     const std::filesystem::path exeDir = executableDirectory();
 
-    // Optional copy of all output (the portable kit saves reports next to hwbench.exe).
+    // Copy of all output, saved to results\ next to the exe by default (the portable kit keeps
+    // every report on the USB drive). A hardware listing alone is not worth a report.
     std::unique_ptr<hwb::ReportFile> report;
-    if (!options.reportDir.empty()) {
+    if (!options.noReport && !options.listOnly && !options.reportDir.empty()) {
         std::filesystem::path dir(options.reportDir);
         if (dir.is_relative()) dir = exeDir / dir;
         try {
@@ -97,6 +114,10 @@ int main(int argc, char** argv) {
 
     if (options.listOnly) return 0;
 
+    // What else is running: sampled before the tests so hwbench's own load does not mix in.
+    std::cout << "\nSampling system load (2 s)...\n";
+    const hwb::SystemLoad load = hwb::sampleSystemLoad(2.0, GetCurrentProcessId());
+
     // Steadier timings: keep background work from preempting the benchmark threads.
     SetPriorityClass(GetCurrentProcess(), ABOVE_NORMAL_PRIORITY_CLASS);
 
@@ -117,6 +138,7 @@ int main(int argc, char** argv) {
     }
 
     hwb::printResults(results);
+    hwb::printSystemLoad(load);
     if (report) std::cout << "\nReport saved to " << report->path().string() << "\n";
     return 0;
 }

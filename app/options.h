@@ -11,7 +11,8 @@ struct Options {
     BenchConfig config;
     std::vector<std::string> modules;  // empty = all
     std::string specsPath;             // empty = specs.json next to the executable
-    std::string reportDir;             // if set, a copy of the output is saved there (relative = next to the exe)
+    std::string reportDir = "results"; // a copy of the output is saved there (relative = next to the exe)
+    bool noReport = false;
     bool listOnly = false;
     bool help = false;
 };

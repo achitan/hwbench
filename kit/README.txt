@@ -28,10 +28,12 @@ HOW TO RUN
 1. Plug the USB drive into the PC. On a laptop, connect the charger and choose
    the "Best performance" power mode.
 2. Close heavy programs (games, browsers, sync clients).
-3. Double-click  run-hwbench.cmd.  A full run takes about 1-3 minutes.
+3. Double-click  run-hwbench.cmd  (or hwbench.exe).  A full run takes about 1-3 minutes.
 4. The report is shown on screen and saved to
        results\<COMPUTERNAME>_<date>_<time>.txt
-   on the USB drive.
+   on the USB drive. The window stays open until you press a key / Enter.
+   The end of the report lists the top 5 apps using RAM, CPU and GPU while the
+   test ran, since the results depend on what else the PC was doing.
 
 Windows SmartScreen may warn about an unrecognised app the first time
 ("Windows protected your PC"): choose "More info" -> "Run anyway".
