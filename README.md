@@ -23,6 +23,13 @@ The report ends with the top 5 apps that were using RAM, CPU and GPU during the 
 you can judge how busy the PC was. `README.txt` in the zip covers the options and the
 temporary files the storage test writes.
 
+## Linux version (older PCs)
+
+The `for_linux_wip` branch has a separate Linux version in [linux/](linux/README.md), aimed at
+older hardware (Ubuntu 22.04, Sandy Bridge-era CPUs, Fermi GPUs with the NVIDIA 390 driver).
+It adds cache bandwidth, memory latency, random 4 KiB disk reads and a Hyper-Threading
+comparison, and tests GPUs through CUDA and OpenGL.
+
 ## Building from source
 
 Open this folder in Visual Studio 2022 or later (*File → Open → Folder*), select

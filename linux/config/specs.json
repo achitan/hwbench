@@ -1,0 +1,62 @@
+// hwbench (Linux) spec database: manufacturer figures the hardware cannot report itself.
+//
+// "match" is a case-insensitive substring of the name hwbench shows in its System
+// section; the longest matching entry wins. Add your own hardware and run again.
+//
+//   cpus:    memory_bandwidth_gbps = published maximum memory bandwidth (GB/s)
+//            memory_channels       = caps the SMBIOS calculation (extra DIMMs share channels)
+//   gpus:    vram_bandwidth_gbps   = GPU <-> VRAM theoretical maximum (GB/s)
+//            pcie_gen / pcie_lanes = what the GPU supports (informational)
+//   storage: read_mbps / write_mbps = sequential datasheet speeds (MB/s)
+//            random_read_iops       = 4 KiB random read, datasheet queue depth (optional)
+//            Linux shows only the first 16 characters of SATA model names, so
+//            keep "match" short ("Samsung SSD 850", not "Samsung SSD 850 EVO 250GB").
+{
+  "cpus": [
+    // Sandy Bridge (2nd gen Core): 2 x DDR3-1333
+    { "match": "i7-2630QM", "memory_bandwidth_gbps": 21.3, "memory_channels": 2, "source": "Intel ARK (DDR3-1333)" },
+    { "match": "i7-2670QM", "memory_bandwidth_gbps": 21.3, "memory_channels": 2, "source": "Intel ARK (DDR3-1333)" },
+    { "match": "i7-2720QM", "memory_bandwidth_gbps": 21.3, "memory_channels": 2, "source": "Intel ARK (DDR3-1333)" },
+    { "match": "i5-2410M",  "memory_bandwidth_gbps": 21.3, "memory_channels": 2, "source": "Intel ARK (DDR3-1333)" },
+    { "match": "i5-2520M",  "memory_bandwidth_gbps": 21.3, "memory_channels": 2, "source": "Intel ARK (DDR3-1333)" },
+    { "match": "i7-2600",   "memory_bandwidth_gbps": 21.0, "memory_channels": 2, "source": "Intel ARK (DDR3-1333)" },
+    { "match": "i5-2500",   "memory_bandwidth_gbps": 21.0, "memory_channels": 2, "source": "Intel ARK (DDR3-1333)" },
+    // Ivy Bridge / Haswell: 2 x DDR3-1600
+    { "match": "i7-3630QM", "memory_bandwidth_gbps": 25.6, "memory_channels": 2, "source": "Intel ARK (DDR3-1600)" },
+    { "match": "i7-3770",   "memory_bandwidth_gbps": 25.6, "memory_channels": 2, "source": "Intel ARK (DDR3-1600)" },
+    { "match": "i5-3570",   "memory_bandwidth_gbps": 25.6, "memory_channels": 2, "source": "Intel ARK (DDR3-1600)" },
+    { "match": "i7-4700MQ", "memory_bandwidth_gbps": 25.6, "memory_channels": 2, "source": "Intel ARK (DDR3-1600)" },
+    { "match": "i7-4770",   "memory_bandwidth_gbps": 25.6, "memory_channels": 2, "source": "Intel ARK (DDR3-1600)" },
+    // Nehalem: 3 x DDR3-1066
+    { "match": "i7 CPU 920",         "memory_bandwidth_gbps": 25.6, "memory_channels": 3, "source": "Intel ARK (DDR3-1066)" }
+  ],
+
+  "gpus": [
+    // Fermi (GeForce 400/500): CUDA + OpenGL with the NVIDIA 390 legacy driver, no Vulkan
+    { "match": "GTX 560M",   "vram_bandwidth_gbps": 60.0,  "pcie_gen": 2, "pcie_lanes": 16, "source": "NVIDIA: 192-bit GDDR5 @ 2.5 GT/s" },
+    { "match": "GTX 460M",   "vram_bandwidth_gbps": 60.0,  "pcie_gen": 2, "pcie_lanes": 16, "source": "NVIDIA: 192-bit GDDR5 @ 2.5 GT/s" },
+    { "match": "GTX 570M",   "vram_bandwidth_gbps": 72.0,  "pcie_gen": 2, "pcie_lanes": 16, "source": "NVIDIA: 192-bit GDDR5 @ 3.0 GT/s" },
+    { "match": "GTX 580M",   "vram_bandwidth_gbps": 96.0,  "pcie_gen": 2, "pcie_lanes": 16, "source": "NVIDIA: 256-bit GDDR5 @ 3.0 GT/s" },
+    { "match": "GTX 485M",   "vram_bandwidth_gbps": 96.0,  "pcie_gen": 2, "pcie_lanes": 16, "source": "NVIDIA: 256-bit GDDR5 @ 3.0 GT/s" },
+    { "match": "GT 540M",    "vram_bandwidth_gbps": 28.8,  "pcie_gen": 2, "pcie_lanes": 16, "source": "NVIDIA: 128-bit DDR3 @ 1.8 GT/s" },
+    { "match": "GTX 460",    "vram_bandwidth_gbps": 115.2, "pcie_gen": 2, "pcie_lanes": 16, "source": "NVIDIA: 256-bit GDDR5 (1 GB model)" },
+    { "match": "GTX 560 Ti", "vram_bandwidth_gbps": 128.3, "pcie_gen": 2, "pcie_lanes": 16, "source": "NVIDIA: 256-bit GDDR5 @ 4.0 GT/s" },
+    { "match": "GTX 470",    "vram_bandwidth_gbps": 133.9, "pcie_gen": 2, "pcie_lanes": 16, "source": "NVIDIA: 320-bit GDDR5" },
+    { "match": "GTX 480",    "vram_bandwidth_gbps": 177.4, "pcie_gen": 2, "pcie_lanes": 16, "source": "NVIDIA: 384-bit GDDR5" },
+    { "match": "GTX 570",    "vram_bandwidth_gbps": 152.0, "pcie_gen": 2, "pcie_lanes": 16, "source": "NVIDIA: 320-bit GDDR5" },
+    { "match": "GTX 580",    "vram_bandwidth_gbps": 192.4, "pcie_gen": 2, "pcie_lanes": 16, "source": "NVIDIA: 384-bit GDDR5" },
+    // Kepler (GeForce 600/700)
+    { "match": "GTX 670M",   "vram_bandwidth_gbps": 72.0,  "pcie_gen": 2, "pcie_lanes": 16, "source": "NVIDIA: 192-bit GDDR5 @ 3.0 GT/s" },
+    { "match": "GTX 675M",   "vram_bandwidth_gbps": 96.0,  "pcie_gen": 2, "pcie_lanes": 16, "source": "NVIDIA: 256-bit GDDR5 @ 3.0 GT/s" },
+    { "match": "GTX 660",    "vram_bandwidth_gbps": 144.2, "pcie_gen": 3, "pcie_lanes": 16, "source": "NVIDIA: 192-bit GDDR5 @ 6.0 GT/s" },
+    { "match": "GTX 680",    "vram_bandwidth_gbps": 192.2, "pcie_gen": 3, "pcie_lanes": 16, "source": "NVIDIA: 256-bit GDDR5 @ 6.0 GT/s" }
+  ],
+
+  "storage": [
+    { "match": "Samsung SSD 840", "read_mbps": 540, "write_mbps": 520, "random_read_iops": 98000, "source": "Samsung 840 EVO datasheet" },
+    { "match": "Samsung SSD 850", "read_mbps": 540, "write_mbps": 520, "random_read_iops": 98000, "source": "Samsung 850 EVO datasheet" },
+    { "match": "Samsung SSD 860", "read_mbps": 550, "write_mbps": 520, "random_read_iops": 98000, "source": "Samsung 860 EVO datasheet" },
+    { "match": "MX500",           "read_mbps": 560, "write_mbps": 510, "random_read_iops": 95000, "source": "Crucial MX500 datasheet" },
+    { "match": "M4SSD2",          "read_mbps": 500, "write_mbps": 260, "source": "Crucial m4 256 GB datasheet" }
+  ]
+}
