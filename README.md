@@ -1,17 +1,40 @@
 # hwbench
 
-A modular C++20 hardware throughput benchmark for Windows. It measures CPU ↔ RAM,
-CPU ↔ GPU, GPU ↔ VRAM, SSD ↔ RAM and SSD → RAM → GPU bandwidth on every CPU group, GPU
-and disk in the machine. GPUs are tested through D3D12, CUDA and Vulkan. Each result is
-printed next to the manufacturer's theoretical maximum.
+A hardware throughput benchmark for Windows. It measures CPU ↔ RAM, CPU ↔ GPU,
+GPU ↔ VRAM, SSD ↔ RAM and SSD → RAM → GPU bandwidth on every CPU group, GPU and disk in
+the machine. GPUs are tested through D3D12, CUDA and Vulkan. Each result is printed next
+to the manufacturer's theoretical maximum.
 
-**Quick start:** open this folder in Visual Studio (*File → Open → Folder*), select
+## Download
+
+**[Download hwbench-kit.zip](https://github.com/achitan/hwbench/releases/latest/download/hwbench-kit.zip)**
+from the [latest release](https://github.com/achitan/hwbench/releases/latest).
+
+1. Unzip it anywhere, for example to a USB drive.
+2. On the PC to test, double-click `run-hwbench.cmd` (or `hwbench.exe`).
+3. Read the results on screen. Each run is also saved to `results\` in the kit folder.
+
+The kit runs on any 64-bit Windows 10/11 PC that has its normal graphics driver. It
+needs no installation, no administrator rights, no CUDA Toolkit and no Visual C++
+Redistributable. Windows SmartScreen may warn the first time because the exe is not
+signed: choose *More info → Run anyway*.
+
+The report ends with the top 5 apps that were using RAM, CPU and GPU during the run, so
+you can judge how busy the PC was. `README.txt` in the zip covers the options and the
+temporary files the storage test writes.
+
+## Building from source
+
+Open this folder in Visual Studio 2022 or later (*File → Open → Folder*), select
 **x64 Release** and the **hwbench.exe** startup item, then press **Ctrl+F5**.
+To package your own build as a kit, run:
 
-**Portable kit:** `powershell -ExecutionPolicy Bypass -File tools\make-kit.ps1` builds a
-self-contained folder (`dist\hwbench-kit\`). Put it on a USB drive and run it on any
-Windows 10/11 PC; it needs only that PC's graphics drivers.
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\make-kit.ps1
+```
 
-See **[docs/TUTORIAL.md](docs/TUTORIAL.md)** for prerequisites, build steps, command-line
-options, how to read the results, how to extend the spec database, and how to add
-modules or GPU backends.
+This creates `dist\hwbench-kit\` and `dist\hwbench-kit.zip`.
+
+See **[docs/TUTORIAL.md](docs/TUTORIAL.md)** for the prerequisites, build steps,
+command-line options, how to read the results, how to extend the spec database, and how
+to add modules or GPU backends.
