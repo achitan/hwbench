@@ -2,6 +2,8 @@ add_executable(hwbench
   main.cpp
   options.cpp
   options.h
+  report_file.cpp
+  report_file.h
 )
 target_link_libraries(hwbench PRIVATE
   hwb_core hwb_sysinfo hwb_specs hwb_framework hwb_report

@@ -32,8 +32,12 @@ if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
 endif()
 
 option(HWBENCH_ENABLE_D3D12  "Build the Direct3D 12 GPU backend"                     ON)
-option(HWBENCH_ENABLE_CUDA   "Build the CUDA GPU backend if the CUDA Toolkit is found" ON)
+option(HWBENCH_ENABLE_CUDA   "Build the CUDA GPU backend (driver API, no toolkit needed)" ON)
 option(HWBENCH_ENABLE_VULKAN "Build the Vulkan GPU backend if the Vulkan SDK is found" ON)
+
+# Static C/C++ runtime: hwbench.exe must run on any Windows 10+ machine without the
+# Visual C++ Redistributable (portable USB kit, see tools/make-kit.ps1).
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 add_compile_definitions(WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE)
 if(MSVC)

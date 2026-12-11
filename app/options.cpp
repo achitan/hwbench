@@ -25,6 +25,8 @@ Usage: hwbench [options]
   --modules <list>        Comma-separated modules to run: memory,gpu,storage (default: all)
   --list                  Only print the detected hardware, run no tests
   --specs <file>          Spec database (default: specs.json next to hwbench.exe)
+  --report-dir <dir>      Also save the output to <dir>\<COMPUTERNAME>_<date>_<time>.txt
+                          (a relative <dir> is taken relative to hwbench.exe)
 
   --mem-size <MiB>        CPU<->RAM buffer size            (default 1024)
   --mem-iters <n>         CPU<->RAM iterations per test    (default 5)
@@ -78,6 +80,9 @@ bool parseOptions(int argc, char** argv, Options& out) {
         } else if (arg == "--specs") {
             if (!value(v)) return false;
             out.specsPath = v;
+        } else if (arg == "--report-dir") {
+            if (!value(v)) return false;
+            out.reportDir = v;
         } else if (arg == "--mem-size") {
             if (!number(n)) return false;
             c.memoryBufferBytes = static_cast<std::uint64_t>(n) * MiB;

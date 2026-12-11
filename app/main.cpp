@@ -25,6 +25,7 @@
 #include "hwb/storage/storage_module.h"
 #include "hwb/sysinfo/system_info.h"
 #include "options.h"
+#include "report_file.h"
 
 namespace {
 
@@ -62,10 +63,24 @@ int main(int argc, char** argv) {
         return 0;
     }
 
+    const std::filesystem::path exeDir = executableDirectory();
+
+    // Optional copy of all output (the portable kit saves reports next to hwbench.exe).
+    std::unique_ptr<hwb::ReportFile> report;
+    if (!options.reportDir.empty()) {
+        std::filesystem::path dir(options.reportDir);
+        if (dir.is_relative()) dir = exeDir / dir;
+        try {
+            report = std::make_unique<hwb::ReportFile>(dir);
+        } catch (const std::exception& e) {
+            hwb::logWarn(std::string("Report not saved: ") + e.what());
+        }
+    }
+
     hwb::SpecDb specs;
     {
         const std::filesystem::path specsPath =
-            options.specsPath.empty() ? executableDirectory() / "specs.json" : std::filesystem::path(options.specsPath);
+            options.specsPath.empty() ? exeDir / "specs.json" : std::filesystem::path(options.specsPath);
         std::string error;
         if (!specs.load(specsPath, error))
             hwb::logWarn("Spec database not loaded (" + error + "); only hardware-derived theoretical values available");
@@ -102,5 +117,6 @@ int main(int argc, char** argv) {
     }
 
     hwb::printResults(results);
+    if (report) std::cout << "\nReport saved to " << report->path().string() << "\n";
     return 0;
 }

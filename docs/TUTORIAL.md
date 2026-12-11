@@ -23,22 +23,21 @@ that supports them: **D3D12** (all vendors), **CUDA** (NVIDIA) and **Vulkan** (a
 | Component | Required? | Notes |
 |---|---|---|
 | **Visual Studio 2022 or 2026** | yes | Community edition is fine. Workload **Desktop development with C++**; it includes *C++ CMake tools for Windows* and the Windows SDK. |
-| **CUDA Toolkit** 12.x / 13.x | optional | Enables the CUDA backend. Only the runtime library is used: no `.cu` files, no nvcc build step. |
 | **Vulkan SDK** (LunarG) | optional | Enables the Vulkan backend. Only the headers are used at build time. |
 
-The optional SDKs can be installed from a PowerShell prompt:
+**No CUDA Toolkit is needed.** The CUDA backend calls the CUDA *driver* API
+(`nvcuda.dll`), which every NVIDIA graphics driver installs. It loads that DLL at runtime,
+so CUDA works on whatever GPUs the installed driver supports, old ones included.
+
+Install the Vulkan SDK from a PowerShell prompt:
 
 ```powershell
 winget install --id KhronosGroup.VulkanSDK --exact
 ```
 
-```powershell
-winget install --id Nvidia.CUDA --exact
-```
-
-**Restart Visual Studio after installing an SDK.** The installers set environment
-variables (`VULKAN_SDK`, `CUDA_PATH`) that a Visual Studio instance which was already
-open does not see. Without the restart CMake silently builds without that backend.
+**Restart Visual Studio after installing it.** The installer sets the `VULKAN_SDK`
+environment variable, and a Visual Studio instance that was already open does not see it.
+Without the restart CMake silently builds without the Vulkan backend.
 
 A backend whose SDK is missing is simply left out. The build never fails because of it.
 
@@ -54,10 +53,10 @@ A backend whose SDK is missing is simply left out. The build never fails because
    its numbers are meaningless).
 3. Check the **Output** window (*Show output from: CMake*) for these lines:
    ```
-   hwbench: CUDA backend enabled (CUDA 13.3.73)
+   hwbench: CUDA backend enabled (driver API, nvcuda.dll loaded at runtime)
    hwbench: Vulkan backend enabled (headers: C:/VulkanSDK/1.4.363.0/include)
    ```
-   A line ending in `... not found - ... backend disabled` means that SDK was not found.
+   `Vulkan SDK not found - Vulkan backend disabled` means the Vulkan SDK was not found.
 4. In the **Select Startup Item** drop-down choose **hwbench.exe**.
 5. **Build → Build All** (`Ctrl+Shift+B`).
 
@@ -104,6 +103,7 @@ A full run takes about one to two minutes. No administrator rights are needed.
 | `--list` | | Print the detected hardware only, run no test |
 | `--modules memory,gpu,storage` | all | Choose which test groups run |
 | `--specs <file>` | `specs.json` next to the exe | Use another spec database |
+| `--report-dir <dir>` | | Also save the output to `<dir>\<COMPUTERNAME>_<date>_<time>.txt` (a relative `<dir>` is relative to `hwbench.exe`) |
 | `--mem-size <MiB>` | 1024 | CPU↔RAM buffer size (raised automatically to ≥ 8× L3 cache) |
 | `--mem-iters <n>` | 5 | Measured iterations per memory test |
 | `--gpu-api d3d12,cuda,vulkan` | all built | Which GPU APIs to use |
@@ -232,14 +232,69 @@ allowed. Rebuild (or copy the file next to `hwbench.exe`) after editing it.
 
 ---
 
-## 6. How the code is organised
+## 6. Portable USB kit (benchmark any Windows 10/11 PC)
+
+`hwbench.exe` is self-contained. The C/C++ runtime is linked statically, and every GPU API
+is loaded from the graphics driver at runtime. The tested PC needs only Windows 10/11 x64
+and its normal graphics drivers: no CUDA Toolkit, no Vulkan SDK, no Visual C++
+Redistributable, no installation and no administrator rights.
+
+| API | Provided on the tested PC by |
+|---|---|
+| D3D12 | Windows itself |
+| CUDA | the NVIDIA graphics driver (`nvcuda.dll`) |
+| Vulkan | the NVIDIA / AMD / Intel graphics driver (`vulkan-1.dll`) |
+
+An API that the GPU or driver lacks is skipped with a warning. For example, CUDA is skipped
+on AMD or Intel GPUs, and Vulkan on NVIDIA Fermi GPUs.
+
+### Building the kit
+On the development machine, from the project folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\make-kit.ps1
+```
+
+The script:
+1. Builds x64 Release. It finds Visual Studio by itself, so any PowerShell window works.
+2. Checks that `hwbench.exe` imports only DLLs that ship with Windows, and fails otherwise.
+3. Warns if the Vulkan backend is missing (install the Vulkan SDK and run it again).
+4. Writes `dist\hwbench-kit\` and `dist\hwbench-kit.zip`.
+
+Kit contents (about 0.7 MB):
+
+| File | Purpose |
+|---|---|
+| `hwbench.exe` | the benchmark |
+| `specs.json` | spec database; add devices to it on the stick as you meet them |
+| `run-hwbench.cmd` | double-click launcher; saves every report to `results\` |
+| `README.txt` | instructions for running the kit on another PC |
+| `VERSION.txt` | build date, git commit, included GPU APIs |
+| `results\` | one `<COMPUTERNAME>_<date>_<time>.txt` report per run |
+
+### Using it
+Copy `dist\hwbench-kit\` to a USB drive. On the PC to test, double-click
+**`run-hwbench.cmd`**. Each report is saved on the stick, so you can collect results from
+many machines. To pass options, run it from a terminal, e.g.
+`run-hwbench.cmd --modules gpu`.
+
+- The storage test writes a 2 GiB temporary file to every fixed disk of the tested PC, not
+  to the USB drive (unless Windows reports the stick as a fixed disk).
+- The exe is not code-signed, so SmartScreen may warn on first launch: *More info → Run anyway*.
+
+---
+
+## 7. How the code is organised
 
 Each folder under `src\` is an independent static library with its public headers in
 `include\hwb\<module>\`:
 
 ```
-app\                 hwbench.exe: command line, module registry (main.cpp)
+app\                 hwbench.exe: command line, module registry (main.cpp), report file
 config\specs.json    spec database
+kit\                 files shipped in the portable kit (launcher, kit README)
+tools\make-kit.ps1   builds and packages the portable kit
+tools\check_cuda_abi.cpp   developer check of the CUDA driver API declarations (see below)
 src\core             units, statistics, results, logging, JSON parser, configuration
 src\sysinfo          CPU topology, SMBIOS memory, PCIe links, disks and volumes
 src\specs            spec database loader, theoretical-maximum calculations
@@ -248,7 +303,7 @@ src\report           console output
 src\memory           CPU <-> RAM module
 src\gpu\api          IGpuBackend / IGpuDevice interface
 src\gpu\d3d12        Direct3D 12 backend
-src\gpu\cuda         CUDA backend      (built only if the CUDA Toolkit is found)
+src\gpu\cuda         CUDA backend      (driver API, nvcuda.dll loaded at runtime)
 src\gpu\vulkan       Vulkan backend    (built only if the Vulkan SDK is found)
 src\gpu              backend registry + GPU module
 src\storage          SSD and SSD -> RAM -> GPU module
@@ -273,14 +328,29 @@ streams into GPUs through `IGpuDevice` and does not know which API is behind it.
    it to `HWB_GPU_BACKEND_TARGETS` and define `HWB_HAS_<API>=1`.
 3. Add it to `createGpuBackends()` and `compiledGpuBackends()` in
    `src\gpu\src\backend_registry.cpp`. The GPU and storage modules then pick it up automatically.
+4. To keep the portable kit self-contained, load the API's DLL at runtime (`LoadLibrary`)
+   instead of linking its import library, as the CUDA and Vulkan backends do.
+
+### The CUDA driver API declarations
+`src\gpu\cuda\src\cuda_driver_api.h` declares the few CUDA driver functions hwbench uses, so
+building needs no toolkit. If you add a function there, verify the declarations against a
+real `cuda.h` (on a machine with any CUDA Toolkit), from a *Developer PowerShell for VS*:
+
+```powershell
+cl /std:c++20 /nologo /c /I "$env:CUDA_PATH\include" /I src\gpu\cuda\src tools\check_cuda_abi.cpp
+```
+
+It only needs to compile: every check is a `static_assert` on signatures, exported symbol
+names and constants.
 
 ---
 
-## 7. Troubleshooting
+## 8. Troubleshooting
 
 | Symptom | Cause / fix |
 |---|---|
-| `Vulkan SDK not found` / `CUDA Toolkit not found` in the CMake output | SDK not installed, or Visual Studio was open during the install: restart VS. Then **Project → Delete Cache and Reconfigure**. |
+| `Vulkan SDK not found` in the CMake output | SDK not installed, or Visual Studio was open during the install: restart VS. Then **Project → Delete Cache and Reconfigure**. |
+| `CUDA unavailable: ...` at run time | No NVIDIA GPU, no NVIDIA driver, or the driver doesn't support that GPU for CUDA. The other APIs still run. |
 | A GPU is missing from the results | Its driver doesn't support that API (e.g. no CUDA on AMD/Intel), or the device is disabled. `--list` shows what Windows sees. |
 | SSD theoretical is `n/a` | The drive isn't in `specs.json` and its PCIe link is hidden. Intel RST / VMD controllers hide the NVMe drive behind them. Add the drive to `specs.json`. |
 | `link running below device max` | The GPU supports a wider/faster link than the slot provides. This is normal on laptops (e.g. a x16 chip wired as x4). If it shows Gen1 on a desktop, the GPU was idle; run again. |
